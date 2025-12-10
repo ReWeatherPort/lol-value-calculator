@@ -1,32 +1,49 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { fetchItemData, getItemImageUrl } from '../api/ddragon';
-import { calculateItemEfficiency, DEFAULT_PRICE_TABLE } from '../utils/itemEfficiency';
-
-// Data Dragon item.json 結構中，實際會有 data: { [id]: itemObject }。
+import { fetchItemData } from '../api/ddragon';
+import { calculateItemEfficiency } from '../utils/itemEfficiency';
+import { getWeightsByRole } from '../config/rolePresets';
+import {
+  shouldShowItem,
+  filterItems,
+  getAllItemTags,
+  getAllStatTypes,
+  getPriceRange,
+} from '../utils/itemFilters';
+import {
+  getUserPreferences,
+  toggleFavoriteItem,
+  saveUserPreferences,
+  getCachedItemData,
+  cacheItemData,
+} from '../utils/storage';
+import RoleSelector from '../components/RoleSelector/RoleSelector';
+import ItemFiltersPanel from '../components/ItemFilters/ItemFiltersPanel';
+import ItemCard from '../components/ItemCard/ItemCard';
+import type { DDragonItem, Role, ItemFilters, ItemWithEfficiency } from '../types';
 
 type Props = {
   version: string;
 };
 
-type DDragonItem = {
-  name: string;
-  description: string;
-  gold: {
-    base: number;
-    total: number;
-    sell: number;
-  };
-  tags: string[];
-  stats: any;
-  depth?: number;
-  from?: string[];
-};
-
 const ItemEfficiencyPage: React.FC<Props> = ({ version }) => {
-  const [items, setItems] = useState<{ id: string; item: DDragonItem }[]>([]);
+  const [items, setItems] = useState<Record<string, DDragonItem>>({});
   const [loading, setLoading] = useState<boolean>(true);
-  const [search, setSearch] = useState<string>('');
-  const [minEfficiency, setMinEfficiency] = useState<number>(0.9);
+  const [selectedRole, setSelectedRole] = useState<Role>('all');
+  const [sortBy, setSortBy] = useState<'efficiency' | 'price' | 'name'>('efficiency');
+  const [preferences, setPreferences] = useState(getUserPreferences());
+  
+  const [filters, setFilters] = useState<ItemFilters>({
+    roles: ['all'],
+    tags: [],
+    stats: [],
+    priceRange: [0, 10000],
+    searchText: '',
+    mythicOnly: false,
+    legendaryOnly: false,
+    bootsOnly: false,
+    purchasableOnly: true,
+    map11Only: true,
+  });
 
   useEffect(() => {
     const load = async () => {

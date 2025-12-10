@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { fetchLatestVersion } from './api/ddragon';
 import Header from './components/Layout/Header';
 import Sidebar from './components/Layout/Sidebar';
-import ItemEfficiencyPage from './pages/ItemEfficiencyPage';
+import EnhancedItemEfficiencyPage from './pages/EnhancedItemEfficiencyPage';
 import ChampionEfficiencyPage from './pages/ChampionEfficiencyPage';
 import SimulationPage from './pages/SimulationPage';
 
@@ -34,7 +34,7 @@ const App: React.FC = () => {
 
   const renderPage = () => {
     if (!version) return null;
-    if (mode === 'item') return <ItemEfficiencyPage version={version} />;
+    if (mode === 'item') return <EnhancedItemEfficiencyPage version={version} />;
     if (mode === 'champion') return <ChampionEfficiencyPage version={version} />;
     return <SimulationPage version={version} />;
   };
