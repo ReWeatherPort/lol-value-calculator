@@ -3,5 +3,5 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  base: '/lol_value_calculator/',
+  base: '/lol-value-calculator/',
 });
